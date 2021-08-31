@@ -46,6 +46,7 @@
 #include "mfem/linalg/solvers.hpp"
 #include "mfem/fem/datacollection.hpp"
 #include "MFEMMGIS/MFEMForward.hxx"
+#include "MFEMMGIS/OutputStream.hxx"
 #include "MFEMMGIS/Material.hxx"
 #include "MFEMMGIS/AnalyticalTests.hxx"
 #include "MFEMMGIS/NonLinearEvolutionProblemImplementation.hxx"
@@ -53,6 +54,7 @@
 
 
 constexpr double xmax = 1.;
+mfem_mgis::OutputStream mpiout(std::cout);
 
 void (*getSolution(const std::size_t i))(mfem::Vector&, const mfem::Vector&) {
   constexpr const auto xthr = xmax / 2.;
@@ -184,10 +186,10 @@ TestParameters parseCommandLineOptions(int& argc, char* argv[]) {
   //                  "if true, perform the computation in parallel");
   args.Parse();
   if ((!args.Good()) || (p.mesh_file == nullptr)) {
-    args.PrintUsage(std::cout);
+    args.PrintOptions(mpiout);
     mfem_mgis::abort(EXIT_FAILURE);
   }
-  args.PrintOptions(std::cout);
+  args.PrintOptions(mpiout);
   if ((p.tcase < 0) || (p.tcase > 5)) {
     std::cerr << "Invalid test case\n";
     mfem_mgis::abort(EXIT_FAILURE);
